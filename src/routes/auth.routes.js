@@ -1,90 +1,90 @@
 const express = require('express');
 const { body } = require('express-validator');
 const authController = require('../controllers/auth.controller');
-const authMiddleware = require('../middleware/auth.middleware');
-const validate = require('../middleware/validation.middleware');
+const authMiddleware = require('../middleware/auth');
+const validate = require('../middleware/validate');
 
 const router = express.Router();
 
-// Register
+/**
+ * @route   POST /api/auth/register
+ * @desc    Register new user
+ * @access  Public
+ */
 router.post(
   '/register',
   [
     body('firstName').trim().notEmpty().withMessage('First name is required'),
     body('lastName').trim().notEmpty().withMessage('Last name is required'),
-    body('email').isEmail().normalizeEmail().withMessage('Valid email is required'),
+    body('email')
+      .isEmail()
+      .normalizeEmail()
+      .withMessage('Valid email is required'),
     body('password')
       .isLength({ min: 8 })
       .withMessage('Password must be at least 8 characters'),
-    body('phone').optional().trim(),
+    body('role')
+      .optional()
+      .isIn(['admin', 'manager', 'staff', 'viewer'])
+      .withMessage('Invalid role'),
     validate,
   ],
   authController.register
 );
 
-// Login
+/**
+ * @route   POST /api/auth/login
+ * @desc    Login user
+ * @access  Public
+ */
 router.post(
   '/login',
   [
-    body('email').isEmail().normalizeEmail(),
-    body('password').notEmpty(),
+    body('email').isEmail().normalizeEmail().withMessage('Valid email is required'),
+    body('password').notEmpty().withMessage('Password is required'),
     validate,
   ],
   authController.login
 );
 
-// Verify email
-router.post(
-  '/verify-email',
-  [body('token').notEmpty(), validate],
-  authController.verifyEmail
-);
-
-// Resend verification email
-router.post(
-  '/resend-verification',
-  [body('email').isEmail().normalizeEmail(), validate],
-  authController.resendVerification
-);
-
-// Forgot password
-router.post(
-  '/forgot-password',
-  [body('email').isEmail().normalizeEmail(), validate],
-  authController.forgotPassword
-);
-
-// Reset password
-router.post(
-  '/reset-password',
-  [
-    body('token').notEmpty(),
-    body('newPassword').isLength({ min: 8 }),
-    validate,
-  ],
-  authController.resetPassword
-);
-
-// Refresh token
+/**
+ * @route   POST /api/auth/refresh-token
+ * @desc    Refresh access token
+ * @access  Public
+ */
 router.post(
   '/refresh-token',
-  [body('refreshToken').notEmpty(), validate],
+  [body('refreshToken').notEmpty().withMessage('Refresh token is required'), validate],
   authController.refreshToken
 );
 
-// Logout (Protected)
+/**
+ * @route   POST /api/auth/logout
+ * @desc    Logout user
+ * @access  Protected
+ */
 router.post('/logout', authMiddleware.authenticate, authController.logout);
 
-// Get current user (Protected)
+/**
+ * @route   GET /api/auth/me
+ * @desc    Get current user
+ * @access  Protected
+ */
 router.get('/me', authMiddleware.authenticate, authController.getMe);
 
-// Change password (Protected)
+/**
+ * @route   POST /api/auth/change-password
+ * @desc    Change password
+ * @access  Protected
+ */
 router.post(
   '/change-password',
   authMiddleware.authenticate,
   [
-    body('currentPassword').notEmpty(),
-    body('newPassword').isLength({ min: 8 }),
+    body('currentPassword').notEmpty().withMessage('Current password is required'),
+    body('newPassword')
+      .isLength({ min: 8 })
+      .withMessage('New password must be at least 8 characters'),
     validate,
   ],
   authController.changePassword
