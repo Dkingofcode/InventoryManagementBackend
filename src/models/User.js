@@ -107,3 +107,88 @@ User.prototype.toJSON = function() {
 };
 
 module.exports = User;
+
+
+
+
+
+
+
+// const { Model, DataTypes } = require('sequelize');
+// const bcrypt = require('bcrypt');
+
+// class User extends Model {
+//   static initModel(sequelize) {
+//     User.init(
+//       {
+//         id: {
+//           type: DataTypes.UUID,
+//           defaultValue: DataTypes.UUIDV4,
+//           primaryKey: true,
+//         },
+//         firstName: {
+//           type: DataTypes.STRING,
+//           allowNull: false,
+//           field: 'first_name',
+//         },
+//         lastName: {
+//           type: DataTypes.STRING,
+//           allowNull: false,
+//           field: 'last_name',
+//         },
+//         email: {
+//           type: DataTypes.STRING,
+//           allowNull: false,
+//           unique: true,
+//         },
+//         password: {
+//           type: DataTypes.STRING,
+//           allowNull: false,
+//         },
+//         role: {
+//           type: DataTypes.STRING,
+//           defaultValue: 'user',
+//         },
+//         isActive: {
+//           type: DataTypes.BOOLEAN,
+//           defaultValue: true,
+//           field: 'is_active',
+//         },
+//         lastLogin: {
+//           type: DataTypes.DATE,
+//           field: 'last_login',
+//         },
+//         refreshToken: {
+//           type: DataTypes.STRING,
+//           field: 'refresh_token',
+//         },
+//       },
+//       {
+//         sequelize,
+//         modelName: 'User',
+//         tableName: 'users',
+//         timestamps: true,
+//         underscored: true,
+//         hooks: {
+//           beforeCreate: async (user) => {
+//             if (user.password) {
+//               user.password = await bcrypt.hash(user.password, 10);
+//             }
+//           },
+//           beforeUpdate: async (user) => {
+//             if (user.changed('password')) {
+//               user.password = await bcrypt.hash(user.password, 10);
+//             }
+//           },
+//         },
+//       }
+//     );
+//   }
+
+//   // ✅ Instance method for comparing passwords
+//   comparePassword(password) {
+//     return bcrypt.compareSync(password, this.password);
+//   }
+// }
+
+// module.exports = User;

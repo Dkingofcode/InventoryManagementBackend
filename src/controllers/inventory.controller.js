@@ -1,6 +1,7 @@
 const { InventoryItem, Transaction, Category } = require('../models');
-const { Op } = require('sequelize');
+const { Op, Sequelize } = require('sequelize');
 const logger = require('../utils/logger');
+const {sequelize} =  require("../models")
 
 class InventoryController {
   // Get all inventory items with filtering, sorting, and pagination
@@ -301,59 +302,59 @@ class InventoryController {
   }
 
   // Get inventory statistics
-  async getStatistics(req, res) {
-    try {
-      const totalItems = await InventoryItem.count();
-      const activeItems = await InventoryItem.count({
-        where: { status: 'active' },
-      });
 
-      const lowStockCount = await InventoryItem.count({
-        where: {
-          quantity: {
-            [Op.gt]: 0,
-            [Op.lte]: sequelize.col('reorder_level'),
-          },
+
+
+
+
+//const { sequelize } = require('../models');
+
+async getStatistics(req, res) {
+  try {
+    const [[overview]] = await sequelize.query(`
+      SELECT
+        COUNT(*) AS "totalItems",
+        COUNT(*) FILTER (WHERE status = 'active') AS "activeItems",
+        COUNT(*) FILTER (
+          WHERE quantity > 0 AND quantity <= reorder_level
+        ) AS "lowStockCount",
+        COUNT(*) FILTER (WHERE quantity = 0) AS "outOfStockCount",
+        COALESCE(SUM(quantity * price), 0) AS "totalValue"
+      FROM inventory_items
+    `);
+
+    const [categoryStats] = await sequelize.query(`
+      SELECT
+        category,
+        COUNT(id) AS count,
+        SUM(quantity) AS "totalQuantity"
+      FROM inventory_items
+      GROUP BY category
+    `);
+
+    res.json({
+      success: true,
+      data: {
+        overview: {
+          totalItems: Number(overview.totalItems),
+          activeItems: Number(overview.activeItems),
+          lowStockCount: Number(overview.lowStockCount),
+          outOfStockCount: Number(overview.outOfStockCount),
+          totalValue: Number(overview.totalValue).toFixed(2),
         },
-      });
-
-      const outOfStockCount = await InventoryItem.count({
-        where: { quantity: 0 },
-      });
-
-      const totalValue = await InventoryItem.sum('quantity * price');
-
-      const categoryStats = await InventoryItem.findAll({
-        attributes: [
-          'category',
-          [sequelize.fn('COUNT', sequelize.col('id')), 'count'],
-          [sequelize.fn('SUM', sequelize.col('quantity')), 'totalQuantity'],
-        ],
-        group: ['category'],
-      });
-
-      res.json({
-        success: true,
-        data: {
-          overview: {
-            totalItems,
-            activeItems,
-            lowStockCount,
-            outOfStockCount,
-            totalValue: parseFloat(totalValue || 0).toFixed(2),
-          },
-          categoryStats,
-        },
-      });
-    } catch (error) {
-      logger.error('Get statistics error:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Failed to fetch statistics',
-        error: error.message,
-      });
-    }
+        categoryStats,
+      },
+    });
+  } catch (error) {
+    logger.error('Get statistics error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to fetch statistics',
+    });
   }
+}
+
+
 
   // Bulk update items
   async bulkUpdate(req, res) {

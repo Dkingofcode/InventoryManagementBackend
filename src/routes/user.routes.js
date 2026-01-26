@@ -1,9 +1,9 @@
 const express = require('express');
 const { body } = require('express-validator');
 const userController = require('../controllers/user.controller');
-const authMiddleware = require('../middleware/auth.middleware');
-const uploadMiddleware = require('../middleware/upload.middleware');
-const validate = require('../middleware/validation.middleware');
+const authMiddleware = require('../middleware/auth');
+const uploadMiddleware = require('../middleware/upload');
+const validate = require('../middleware/validate');
 
 const router = express.Router();
 
@@ -42,7 +42,7 @@ router.post(
     body('city').trim().notEmpty(),
     body('state').trim().notEmpty(),
     body('country').trim().notEmpty(),
-    body('zipCode').trim().notEmpty(),
+    body('zipcode').trim().notEmpty(),
     body('phone').trim().notEmpty(),
     validate,
   ],

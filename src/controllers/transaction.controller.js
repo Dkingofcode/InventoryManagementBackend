@@ -4,7 +4,7 @@ const { Op } = require('sequelize');
 const logger = require('../utils/logger');
 
 class TransactionController {
-  // Get all transactions with filtering
+  // Get all transactions with filtering   
   async getAllTransactions(req, res) {
     try {
       const {
@@ -181,7 +181,7 @@ class TransactionController {
           inventoryItemId: itemId,
           userId: req.user.id,
           type: 'out',
-          quantity: -quantity,
+          quantity: quantity,
           previousQuantity,
           newQuantity,
           unitPrice: unitPrice || item.price,

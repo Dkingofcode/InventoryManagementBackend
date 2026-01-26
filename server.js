@@ -1,9 +1,9 @@
 require('dotenv').config();
-const app = require('./app');
-const { connectDB } = require('./config/db');
-const logger = require('./utils/logger');
+const app = require('./src/app');
+const { connectDB } = require('./src/config/db');
+const logger = require('./src/utils/logger');
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 8000;
 
 // Connect to database and start server
 const startServer = async () => {

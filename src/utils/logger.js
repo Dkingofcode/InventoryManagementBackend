@@ -17,7 +17,7 @@ const logger = winston.createLogger({
     winston.format.splat(),
     winston.format.json()
   ),
-  defaultMeta: { service: 'ecommerce-backend' },
+  defaultMeta: { service: 'Inventory-Management-System' },
   transports: [
     new DailyRotateFile({
       filename: path.join(logDir, 'error-%DATE%.log'),

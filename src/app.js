@@ -12,8 +12,10 @@ const logger = require('./utils/logger');
 
 // Import routes
 const authRoutes = require('./routes/auth.routes');
-const inventoryRoutes = require('./routes/inventory.routes');
+const inventoryRoutes = require('./routes/inventoryRoutes');
 const transactionRoutes = require('./routes/transaction.routes');
+const userRoutes = require("./routes/user.routes");
+const adminRoutes = require("./routes/admin.routes");
 
 const app = express();
 
@@ -53,7 +55,7 @@ if (process.env.NODE_ENV === 'development') {
 
 // Rate limiting
 const limiter = rateLimit({
-  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000, // 15 minutes
+  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS) || 15 * 60 * 1000,
   max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS) || 100,
   message: 'Too many requests from this IP, please try again later',
   standardHeaders: true,
@@ -71,13 +73,10 @@ if (process.env.ENABLE_SWAGGER === 'true') {
         title: 'Inventory Management System API',
         version: '1.0.0',
         description: 'Production-grade Inventory Management System REST API',
-        contact: {
-          name: 'API Support',
-        },
       },
       servers: [
         {
-          url: `http://localhost:${process.env.PORT || 5000}`,
+          url: `http://localhost:${process.env.PORT || 8000}`,
           description: 'Development server',
         },
       ],
@@ -90,13 +89,10 @@ if (process.env.ENABLE_SWAGGER === 'true') {
           },
         },
       },
-      security: [
-        {
-          bearerAuth: [],
-        },
-      ],
+      security: [{ bearerAuth: [] }],
     },
-    apis: ['./src/routes/*.js'],
+    // ✅ FIXED: scan all route files
+    apis: ['./src/routes/**/*.js'],
   };
 
   const swaggerSpec = swaggerJsdoc(swaggerOptions);
@@ -106,6 +102,20 @@ if (process.env.ENABLE_SWAGGER === 'true') {
     swaggerUi.setup(swaggerSpec)
   );
 }
+
+/**
+ * @swagger
+ * /ping:
+ *   get:
+ *     summary: Swagger test endpoint
+ *     tags: [Health]
+ *     responses:
+ *       200:
+ *         description: Pong response
+ */
+app.get('/ping', (req, res) => {
+  res.status(200).send('pong');
+});
 
 // Health check endpoint
 app.get('/health', (req, res) => {
@@ -122,6 +132,9 @@ const API_VERSION = process.env.API_VERSION || 'v1';
 app.use(`/api/${API_VERSION}/auth`, authRoutes);
 app.use(`/api/${API_VERSION}/inventory`, inventoryRoutes);
 app.use(`/api/${API_VERSION}/transactions`, transactionRoutes);
+app.use(`/api/${API_VERSION}/user`, userRoutes);
+app.use(`/api/${API_VERSION}/admin`, adminRoutes);
+
 
 // Welcome route
 app.get('/', (req, res) => {
@@ -129,9 +142,10 @@ app.get('/', (req, res) => {
     success: true,
     message: 'Welcome to Inventory Management System API',
     version: API_VERSION,
-    documentation: process.env.ENABLE_SWAGGER === 'true' 
-      ? `${req.protocol}://${req.get('host')}${process.env.SWAGGER_URL || '/api-docs'}` 
-      : 'Documentation not enabled',
+    documentation:
+      process.env.ENABLE_SWAGGER === 'true'
+        ? `${req.protocol}://${req.get('host')}${process.env.SWAGGER_URL || '/api-docs'}`
+        : 'Documentation not enabled',
   });
 });
 
